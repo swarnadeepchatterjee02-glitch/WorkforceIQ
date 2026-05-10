@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorkforceIQ — HR Attrition & Workforce Strategy Platform</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f1117;color:#e2e8f0;font-size:13px}
+  .db-wrap{width:100%;min-height:100vh}
+  .db-header{padding:18px 24px 0;background:#161b27;border-bottom:1px solid rgba(255,255,255,0.08)}
+  .db-logo{font-size:11px;font-weight:600;color:#1D9E75;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px}
+  .db-title{font-size:20px;font-weight:600;color:#f1f5f9}
+  .db-sub{font-size:12px;color:#64748b;margin-top:3px}
+  .db-nav{display:flex;gap:0;margin-top:16px}
+  .db-tab{padding:10px 20px;font-size:13px;cursor:pointer;border:none;background:none;color:#64748b;border-bottom:2px solid transparent;transition:all .15s;font-family:inherit}
+  .db-tab.active{color:#f1f5f9;border-bottom:2px solid #1D9E75;font-weight:500}
+  .db-tab:hover:not(.active){color:#cbd5e1}
+  .db-page{display:none;padding:20px 24px}
+  .db-page.active{display:block}
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+  .kpi-card{background:#1e2433;border-radius:10px;padding:14px 16px;border:1px solid rgba(255,255,255,0.06)}
+  .kpi-label{font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+  .kpi-val{font-size:24px;font-weight:600}
+  .kpi-sub{font-size:11px;margin-top:4px}
+  .kpi-red{color:#f87171}
+  .kpi-grn{color:#34d399}
+  .kpi-amb{color:#fbbf24}
+  .kpi-def{color:#f1f5f9}
+  .charts-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  .chart-card{background:#1e2433;border-radius:10px;padding:16px;border:1px solid rgba(255,255,255,0.06)}
+  .chart-full{background:#1e2433;border-radius:10px;padding:16px;margin-bottom:14px;border:1px solid rgba(255,255,255,0.06)}
+  .chart-title{font-size:12px;font-weight:500;color:#cbd5e1;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .chart-title::before{content:'';width:3px;height:14px;background:#1D9E75;border-radius:2px;flex-shrink:0}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;font-size:11px;color:#64748b}
+  .legend span{display:flex;align-items:center;gap:5px}
+  .legend-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+  .insight-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+  .insight-card{background:#1e2433;border-radius:10px;padding:14px 16px;border:1px solid rgba(255,255,255,0.06);border-left:3px solid #1D9E75}
+  .insight-card.red{border-left-color:#f87171}
+  .insight-card.amb{border-left-color:#fbbf24}
+  .insight-num{font-size:20px;font-weight:600;color:#f1f5f9}
+  .insight-label{font-size:11px;color:#64748b;margin-top:4px;line-height:1.4}
+  .risk-table{width:100%;border-collapse:collapse;font-size:12px}
+  .risk-table th{text-align:left;padding:8px 12px;color:#64748b;border-bottom:1px solid rgba(255,255,255,0.08);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+  .risk-table td{padding:9px 12px;border-bottom:1px solid rgba(255,255,255,0.05);color:#cbd5e1}
+  .risk-table tr:hover td{background:rgba(255,255,255,0.02)}
+  .badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:10px;font-weight:600}
+  .badge-red{background:rgba(248,113,113,0.15);color:#f87171}
+  .badge-amb{background:rgba(251,191,36,0.15);color:#fbbf24}
+  .badge-grn{background:rgba(52,211,153,0.15);color:#34d399}
+  .rec-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .rec-card{background:#1e2433;border-radius:10px;padding:14px 16px;border:1px solid rgba(255,255,255,0.06)}
+  .rec-dept{font-size:11px;font-weight:600;color:#1D9E75;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+  .rec-action{font-size:12px;color:#cbd5e1;line-height:1.5}
+  .watermark{text-align:center;padding:16px;font-size:10px;color:#334155}
+</style>
+</head>
+<body>
+<div class="db-wrap">
+  <div class="db-header">
+    <div class="db-logo">WorkforceIQ</div>
+    <div class="db-title">HR Attrition &amp; Workforce Strategy Platform</div>
+    <div class="db-sub">Data as of May 2026 &nbsp;·&nbsp; 50 employees across 9 departments &nbsp;·&nbsp; Built by Swarnadeep Chatterjee</div>
+    <nav class="db-nav">
+      <button class="db-tab active" onclick="showPage(0)">Workforce Overview</button>
+      <button class="db-tab" onclick="showPage(1)">Attrition Deep Dive</button>
+      <button class="db-tab" onclick="showPage(2)">Cost &amp; Risk Intelligence</button>
+    </nav>
+  </div>
+
+  <!-- PAGE 1 -->
+  <div class="db-page active" id="pg0">
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Total Employees</div><div class="kpi-val kpi-def">50</div><div class="kpi-sub" style="color:#64748b">9 departments</div></div>
+      <div class="kpi-card"><div class="kpi-label">Active Employees</div><div class="kpi-val kpi-grn">36</div><div class="kpi-sub kpi-grn">72% of workforce</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total Exits</div><div class="kpi-val kpi-red">14</div><div class="kpi-sub kpi-red">All voluntary</div></div>
+      <div class="kpi-card"><div class="kpi-label">Attrition Rate</div><div class="kpi-val kpi-red">28%</div><div class="kpi-sub kpi-red">Industry avg ~15%</div></div>
+    </div>
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-title">Attrition Rate by Department (%)</div>
+        <div style="position:relative;height:230px"><canvas id="c1"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Exit Reasons Breakdown</div>
+        <div class="legend">
+          <span><span class="legend-dot" style="background:#f87171"></span>Salary dissatisfaction 29%</span>
+          <span><span class="legend-dot" style="background:#34d399"></span>Better opportunity 21%</span>
+          <span><span class="legend-dot" style="background:#60a5fa"></span>Work-life balance 21%</span>
+          <span><span class="legend-dot" style="background:#fbbf24"></span>Manager issues 14%</span>
+          <span><span class="legend-dot" style="background:#94a3b8"></span>Career growth 14%</span>
+        </div>
+        <div style="position:relative;height:185px"><canvas id="c2"></canvas></div>
+      </div>
+    </div>
+    <div class="chart-full">
+      <div class="chart-title">Headcount vs Budget by Department</div>
+      <div style="position:relative;height:200px"><canvas id="c3"></canvas></div>
+    </div>
+  </div>
+
+  <!-- PAGE 2 -->
+  <div class="db-page" id="pg1">
+    <div class="insight-grid">
+      <div class="insight-card red"><div class="insight-num">78.6%</div><div class="insight-label">Of all exits happen within the first year of employment</div></div>
+      <div class="insight-card red"><div class="insight-num">52% vs 7%</div><div class="insight-label">Attrition rate: overtime employees vs non-overtime employees</div></div>
+      <div class="insight-card amb"><div class="insight-num">2.5 / 5</div><div class="insight-label">Average satisfaction score in Sales — highest risk department</div></div>
+      <div class="insight-card"><div class="insight-num">3.0 / 5</div><div class="insight-label">Average satisfaction score in Customer Support</div></div>
+    </div>
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-title">Tenure at Time of Exit</div>
+        <div style="position:relative;height:210px"><canvas id="c4"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Overtime Impact on Attrition Rate</div>
+        <div style="position:relative;height:210px"><canvas id="c5"></canvas></div>
+      </div>
+    </div>
+    <div class="chart-full">
+      <div class="chart-title">Satisfaction &amp; Performance Scores by Department</div>
+      <div style="position:relative;height:220px"><canvas id="c6"></canvas></div>
+    </div>
+  </div>
+
+  <!-- PAGE 3 -->
+  <div class="db-page" id="pg2">
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Total Turnover Cost</div><div class="kpi-val kpi-red">$142,800</div><div class="kpi-sub" style="color:#64748b">14 exits total</div></div>
+      <div class="kpi-card"><div class="kpi-label">Avg Cost Per Exit</div><div class="kpi-val kpi-amb">$10,200</div><div class="kpi-sub" style="color:#64748b">Replacement cost</div></div>
+      <div class="kpi-card"><div class="kpi-label">Savings at 20% Reduction</div><div class="kpi-val kpi-grn">$28,560</div><div class="kpi-sub kpi-grn">~3 exits prevented</div></div>
+      <div class="kpi-card"><div class="kpi-label">Savings at 30% Reduction</div><div class="kpi-val kpi-grn">$42,840</div><div class="kpi-sub kpi-grn">~4 exits prevented</div></div>
+    </div>
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-title">Turnover Cost by Department ($)</div>
+        <div style="position:relative;height:230px"><canvas id="c7"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Cumulative Turnover Cost Over Time</div>
+        <div style="position:relative;height:230px"><canvas id="c8"></canvas></div>
+      </div>
+    </div>
+    <div class="chart-full">
+      <div class="chart-title">Flight Risk — Top Active Employees at Risk</div>
+      <table class="risk-table">
+        <thead><tr><th>Employee</th><th>Department</th><th>Monthly Salary</th><th>Satisfaction</th><th>Overtime</th><th>Risk Score</th></tr></thead>
+        <tbody>
+          <tr><td>James Carter</td><td>Sales</td><td>$5,200</td><td>3 / 5</td><td>Yes</td><td><span class="badge badge-red">High — 6</span></td></tr>
+          <tr><td>Hannah Moore</td><td>Operations</td><td>$5,100</td><td>3 / 5</td><td>Yes</td><td><span class="badge badge-red">High — 5</span></td></tr>
+          <tr><td>Mia Thomas</td><td>Customer Support</td><td>$4,800</td><td>3 / 5</td><td>Yes</td><td><span class="badge badge-red">High — 5</span></td></tr>
+          <tr><td>Noah Jackson</td><td>Customer Support</td><td>$7,800</td><td>3 / 5</td><td>Yes</td><td><span class="badge badge-amb">Medium — 4</span></td></tr>
+          <tr><td>Harry Wright</td><td>Sales</td><td>$5,500</td><td>3 / 5</td><td>Yes</td><td><span class="badge badge-amb">Medium — 4</span></td></tr>
+          <tr><td>Chiara Ferrari</td><td>Operations</td><td>$5,200</td><td>3 / 5</td><td>Yes</td><td><span class="badge badge-amb">Medium — 4</span></td></tr>
+        </tbody>
+      </table>
+      <div class="rec-grid">
+        <div class="rec-card"><div class="rec-dept">Sales &amp; Customer Support</div><div class="rec-action">Immediate salary review for Junior band employees. Target: bring all below-median salaries to band median within Q3.</div></div>
+        <div class="rec-card"><div class="rec-dept">Overtime Reduction</div><div class="rec-action">Cap overtime to max 10% of workforce. Attrition rate drops from 52% to ~7% for non-overtime employees.</div></div>
+        <div class="rec-card"><div class="rec-dept">First-Year Retention</div><div class="rec-action">Launch 90-day onboarding buddy program. 78.6% of exits happen in year one — this is the highest-ROI intervention.</div></div>
+        <div class="rec-card"><div class="rec-dept">Retention Bonus ROI</div><div class="rec-action">A 20% attrition reduction saves $28,560 annually. Retention bonus of $2,000/employee pays back in under 3 months.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="watermark">WorkforceIQ · Built by Swarnadeep Chatterjee · MBA Candidate, University of Louisville · github.com/swarnadeepchatterjee02-glitch</div>
+</div>
+
+<script>
+function showPage(n){
+  document.querySelectorAll('.db-page').forEach((p,i)=>p.classList.toggle('active',i===n));
+  document.querySelectorAll('.db-tab').forEach((t,i)=>t.classList.toggle('active',i===n));
+}
+
+const txt='rgba(255,255,255,0.45)';
+const grid='rgba(255,255,255,0.06)';
+const base={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:txt,font:{size:11}},grid:{color:grid}},y:{ticks:{color:txt,font:{size:11}},grid:{color:grid}}}};
+
+new Chart(document.getElementById('c1'),{type:'bar',data:{labels:['Cust. Support','Sales','Marketing','Operations','Engineering','Finance','Prod. Mgmt'],datasets:[{data:[60,50,40,33.3,22.2,20,0],backgroundColor:['#f87171','#f87171','#fbbf24','#fbbf24','#34d399','#34d399','#34d399'],borderRadius:5}]},options:{...base,plugins:{legend:{display:false},tooltip:{callbacks:{label:v=>v.raw+'%'}}},scales:{x:{ticks:{color:txt,font:{size:10}},grid:{color:grid}},y:{ticks:{color:txt,font:{size:11},callback:v=>v+'%'},grid:{color:grid},max:80}}}});
+
+new Chart(document.getElementById('c2'),{type:'doughnut',data:{labels:['Salary dissatisfaction','Better opportunity','Work-life balance','Manager issues','Career growth'],datasets:[{data:[4,3,3,2,2],backgroundColor:['#f87171','#34d399','#60a5fa','#fbbf24','#94a3b8'],borderWidth:3,borderColor:'#161b27'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'65%'}});
+
+new Chart(document.getElementById('c3'),{type:'bar',data:{labels:['Sales','Engineering','Ops','Cust. Sup.','Marketing','Finance','PM','HR','Analytics'],datasets:[{label:'Budget',data:[25,30,20,18,15,12,10,8,7],backgroundColor:'rgba(96,165,250,0.2)',borderColor:'#60a5fa',borderWidth:1,borderRadius:3},{label:'Current',data:[4,7,4,2,3,4,4,4,4],backgroundColor:'#1D9E75',borderRadius:3}]},options:{...base,plugins:{legend:{display:true,labels:{color:txt,font:{size:11},boxWidth:10,boxHeight:10}}},scales:{x:{ticks:{color:txt,font:{size:10}},grid:{color:grid}},y:{ticks:{color:txt,font:{size:11}},grid:{color:grid}}}}});
+
+new Chart(document.getElementById('c4'),{type:'bar',data:{labels:['Under 1 year','1–2 years','2+ years'],datasets:[{data:[11,3,0],backgroundColor:['#f87171','#fbbf24','#34d399'],borderRadius:5}]},options:{...base,plugins:{legend:{display:false},tooltip:{callbacks:{label:v=>v.raw+' exits'}}}}});
+
+new Chart(document.getElementById('c5'),{type:'bar',data:{labels:['With overtime','Without overtime'],datasets:[{data:[52,7],backgroundColor:['#f87171','#34d399'],borderRadius:5}]},options:{...base,plugins:{legend:{display:false},tooltip:{callbacks:{label:v=>v.raw+'%'}}},scales:{x:{ticks:{color:txt,font:{size:11}},grid:{color:grid}},y:{ticks:{color:txt,font:{size:11},callback:v=>v+'%'},grid:{color:grid},max:70}}}});
+
+new Chart(document.getElementById('c6'),{type:'bar',data:{labels:['Cust. Sup.','Sales','Engineering','Operations','Marketing','Finance','Analytics'],datasets:[{label:'Satisfaction',data:[3.0,2.5,3.43,3.5,3.67,3.8,3.75],backgroundColor:'#60a5fa',borderRadius:3},{label:'Performance',data:[3.5,4.25,4.43,3.75,3.67,4.5,4.0],backgroundColor:'#1D9E75',borderRadius:3}]},options:{...base,plugins:{legend:{display:true,labels:{color:txt,font:{size:11},boxWidth:10,boxHeight:10}}},scales:{x:{ticks:{color:txt,font:{size:10}},grid:{color:grid}},y:{ticks:{color:txt,font:{size:11}},grid:{color:grid},max:5,min:0}}}});
+
+new Chart(document.getElementById('c7'),{type:'bar',data:{labels:['Sales','Operations','Cust. Support','Engineering','Marketing','Finance'],datasets:[{data:[37050,32100,23850,22500,17100,10200],backgroundColor:['#f87171','#f87171','#fbbf24','#fbbf24','#94a3b8','#94a3b8'],borderRadius:4}]},options:{...base,indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:v=>'$'+v.raw.toLocaleString()}}},scales:{x:{ticks:{color:txt,font:{size:10},callback:v=>'$'+Math.round(v/1000)+'k'},grid:{color:grid}},y:{ticks:{color:txt,font:{size:11}},grid:{color:grid}}}}});
+
+new Chart(document.getElementById('c8'),{type:'line',data:{labels:['Nov 22','Dec 22','Jul 23','Aug 23','Sep 23','Oct 23','Nov 23','Dec 23','Jan 24','Feb 24','Mar 24'],datasets:[{data:[16200,32100,42300,51900,60900,70200,78300,96750,116100,128400,142800],borderColor:'#f87171',backgroundColor:'rgba(248,113,113,0.1)',fill:true,tension:0.3,pointRadius:4,pointBackgroundColor:'#f87171'}]},options:{...base,plugins:{legend:{display:false},tooltip:{callbacks:{label:v=>'$'+v.raw.toLocaleString()}}},scales:{x:{ticks:{color:txt,font:{size:10}},grid:{color:grid}},y:{ticks:{color:txt,font:{size:10},callback:v=>'$'+Math.round(v/1000)+'k'},grid:{color:grid}}}}});
+</script>
+</body>
+</html>
